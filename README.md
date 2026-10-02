@@ -90,10 +90,11 @@ For a 9:16 portrait video, use `--width 1080` to get 1080 × 1920.
 ./supermotion vertical.mp4 portrait.mp4 --width 1080 --fps 60
 ```
 
-You can also change the frame rate without resizing it.
+You can also change the frame rate or add grain without resizing it.
 
 ```bash
 ./supermotion input.mp4 smooth.mp4 --fps 60
+./supermotion "old footage.mov" textured.mov --grain 8
 ```
 
 ### Parameters
@@ -104,6 +105,7 @@ You can also change the frame rate without resizing it.
 | `--height` | Automatic | A whole number from 1 to 100,000 pixels. |
 | `--fps` | Source frame rate | A rate from 1 to 240, such as `60`, `29.97` or `60000/1001`. |
 | `--noise` | `0` | A number from 0 to 100. Adds noise before enhancement. |
+| `--grain` | `0` | A number from 0 to 100. Adds Gaussian grain. |
 | `--help`, `-h` | | Show usage and exit. |
 | `--version` | | Show the version and exit. |
 

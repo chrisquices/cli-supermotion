@@ -42,6 +42,7 @@ Options
   --fps RATE     1 to 240 fps, e.g. 60, 29.97 or 60000/1001. Default is the
                  source rate. Higher rates interpolate, lower rates drop frames.
   --noise 0-100  Add noise before enhancement. Default 0.
+  --grain 0-100  Add Gaussian grain. Default 0.
 
 Enhancement modes
 )";
@@ -52,7 +53,7 @@ Examples
   supermotion input.mp4 output.mp4 --model auto --height 1080 --fps 60
   supermotion vertical.mp4 portrait.mp4 --model auto --width 1080 --fps 60
   supermotion input.mp4 smooth.mp4 --fps 60
-  supermotion input.mp4 restored.mov --model footage-restoration
+  supermotion input.mp4 restored.mov --model footage-restoration --grain 8
 
 Other commands
   supermotion --help, -h   Show this help.
@@ -79,7 +80,7 @@ struct Job {
     const Model *model = nullptr;
     string input, output, ext, fps;
     int width = 0, height = 0;
-    double noise = 0;
+    double noise = 0, grain = 0;
 };
 
 static Job parse(const Args &args) {
@@ -99,7 +100,7 @@ static Job parse(const Args &args) {
         }
         if (!seen.insert(arg).second) throw runtime_error("Repeated option " + arg);
         if (arg != "--model" && arg != "--width" && arg != "--height" &&
-            arg != "--fps" && arg != "--noise")
+            arg != "--fps" && arg != "--noise" && arg != "--grain")
             throw runtime_error("Unknown option. See --help.");
         if (++i == args.size()) throw runtime_error("Missing value for " + arg);
         const auto &value = args[i];
@@ -118,7 +119,7 @@ static Job parse(const Args &args) {
         } else {
             double amount = number(value);
             if (amount < 0 || amount > 100) throw runtime_error(arg + " must be between 0 and 100.");
-            job.noise = amount;
+            (arg == "--noise" ? job.noise : job.grain) = amount;
         }
     }
     if (files.size() != 2 || files[0].empty() || files[1].empty())
@@ -199,6 +200,8 @@ static string enhancement(const Job &job, int width, int height) {
     filter += job.model->doubleOnly ? ":scale=2" : ":scale=0:w=" + to_string(width) + ":h=" + to_string(height);
     if (string(job.model->name) == "auto") filter += ":estimate=8";
     if (job.noise) filter += ":prenoise=" + to_string(job.noise / 1000);
+    // A grain size of zero disables grain even when an amount is supplied.
+    if (job.grain) filter += ":grain=" + to_string(job.grain / 100) + ":gsize=1:parameters=grain_type=gaussian";
     return filter;
 }
 
@@ -237,6 +240,8 @@ static string videoFilters(const Job &job, const Media &info, const string &rate
     if (resize) filters.push_back("setsar=1");
     if (!resize && job.ext != ".mov" && (width % 2 || height % 2))
         filters.push_back("pad=ceil(iw/2)*2:ceil(ih/2)*2");
+    // Without a model FFmpeg can add Gaussian grain directly (no uniform flag).
+    if (!job.model && job.grain) filters.push_back("noise=alls=" + to_string(job.grain) + ":allf=t");
     string graph;
     for (const auto &filter : filters) {
         if (!graph.empty()) graph += ',';
