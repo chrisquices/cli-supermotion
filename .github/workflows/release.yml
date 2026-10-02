@@ -1,0 +1,54 @@
+name: Release Supermotion privately
+
+# The executable contains the owner's license. Never upload it on push.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: supermotion-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test release updates and rollback locally
+        run: python3 -B tests/test_release.py -v
+
+      - name: Build and verify both parts using this Mac's private inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p .build
+          folder=$(mktemp -d "$GITHUB_WORKSPACE/.build/release.XXXXXXXX")
+          echo "RELEASE_DIR=$folder" >> "$GITHUB_ENV"
+          cp -R NOTICE.txt src tests tools "$folder/"
+          inputs="$HOME/Projects/cli-supermotion/src"
+          cp -cR "$inputs/models" "$inputs/runtime" "$folder/src/"
+          cd "$folder"
+          python3 -B tools/build.py
+          python3 -B tests/test_cli.py -v
+          bash tools/archive.sh
+
+      - name: Publish the verified private pair
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RELEASE_DIR"
+          bash tools/release.sh
+
+      - name: Remove the temporary licensed build
+        if: always()
+        shell: bash
+        run: |
+          case "${RELEASE_DIR:-}" in
+            "$GITHUB_WORKSPACE"/.build/release.????????) rm -rf "$RELEASE_DIR" ;;
+          esac
