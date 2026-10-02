@@ -41,6 +41,7 @@ Options
                  Omit both to keep the source size. Use even sizes for MP4/MKV.
   --fps RATE     1 to 240 fps, e.g. 60, 29.97 or 60000/1001. Default is the
                  source rate. Higher rates interpolate, lower rates drop frames.
+  --noise 0-100  Add noise before enhancement. Default 0.
 
 Enhancement modes
 )";
@@ -78,6 +79,7 @@ struct Job {
     const Model *model = nullptr;
     string input, output, ext, fps;
     int width = 0, height = 0;
+    double noise = 0;
 };
 
 static Job parse(const Args &args) {
@@ -97,7 +99,7 @@ static Job parse(const Args &args) {
         }
         if (!seen.insert(arg).second) throw runtime_error("Repeated option " + arg);
         if (arg != "--model" && arg != "--width" && arg != "--height" &&
-            arg != "--fps")
+            arg != "--fps" && arg != "--noise")
             throw runtime_error("Unknown option. See --help.");
         if (++i == args.size()) throw runtime_error("Missing value for " + arg);
         const auto &value = args[i];
@@ -113,6 +115,10 @@ static Job parse(const Args &args) {
             if (rateValue(value) < 1 || rateValue(value) > 240)
                 throw runtime_error("Use a frame rate from 1 to 240, such as 60 or 60000/1001.");
             job.fps = value;
+        } else {
+            double amount = number(value);
+            if (amount < 0 || amount > 100) throw runtime_error(arg + " must be between 0 and 100.");
+            job.noise = amount;
         }
     }
     if (files.size() != 2 || files[0].empty() || files[1].empty())
@@ -192,6 +198,7 @@ static string enhancement(const Job &job, int width, int height) {
     // Two modes always use 2x. The others select a scale from the target size.
     filter += job.model->doubleOnly ? ":scale=2" : ":scale=0:w=" + to_string(width) + ":h=" + to_string(height);
     if (string(job.model->name) == "auto") filter += ":estimate=8";
+    if (job.noise) filter += ":prenoise=" + to_string(job.noise / 1000);
     return filter;
 }
 
@@ -223,6 +230,7 @@ static string videoFilters(const Job &job, const Media &info, const string &rate
     } else if (!rate.empty()) filters.push_back(rate);
 
     if (job.model) filters.push_back(enhancement(job, width, height));
+    else if (job.noise) filters.push_back("noise=alls=" + to_string(job.noise) + ":allf=t+u");
 
     // Match the requested dimensions after enhancement. Already matching frames pass through.
     if (resize || job.model) filters.push_back("scale=" + to_string(width) + ":" + to_string(height));

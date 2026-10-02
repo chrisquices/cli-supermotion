@@ -103,6 +103,7 @@ You can also change the frame rate without resizing it.
 | `--width` | Automatic | A whole number from 1 to 100,000 pixels. |
 | `--height` | Automatic | A whole number from 1 to 100,000 pixels. |
 | `--fps` | Source frame rate | A rate from 1 to 240, such as `60`, `29.97` or `60000/1001`. |
+| `--noise` | `0` | A number from 0 to 100. Adds noise before enhancement. |
 | `--help`, `-h` | | Show usage and exit. |
 | `--version` | | Show the version and exit. |
 

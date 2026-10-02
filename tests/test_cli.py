@@ -53,9 +53,9 @@ class PortableBinary(unittest.TestCase):
             self.assertIn("\n  " + label + " ", usage)
         self.assertNotIn("models", usage.lower())
         self.assertIn("--help", self.invoke("models", fail=True))
-        for term in ("--version", "1 to 240", "60000/1001"):
+        for term in ("--version", "1 to 240", "60000/1001", "0-100"):
             self.assertIn(term, usage)
-        for flag in ("model", "width", "height", "fps"):
+        for flag in ("model", "width", "height", "fps", "noise"):
             self.assertIn("--" + flag, usage)
         self.assertNotIn("--download", usage)
         self.assertEqual("supermotion 2.0", self.invoke("--version").strip())
@@ -78,6 +78,7 @@ class PortableBinary(unittest.TestCase):
         source.write_bytes(b"do not replace")
         for flags in (["--download"], ["--scale", "2"], ["--model"],
                       ["--width", "0"], ["--height", "1.5"], ["--fps", "24/0"], ["--fps", "60,scale=1"],
+                      ["--noise", "-1"],
                       ["--width"]):
             with self.subTest(flags=flags):
                 self.invoke(source, "out.mp4", *flags, fail=True)
@@ -131,7 +132,7 @@ class PortableBinary(unittest.TestCase):
                     "-f", "lavfi", "-i", "sine=duration=1", "-c:v", "prores_ks", "-c:a", "pcm_s16le",
                     "sample.mov", binary=tools / "ffmpeg")
         self.invoke("sample.mov", "result.mp4", "--width", "600", "--fps", "60",
-                    "--model", "auto")
+                    "--model", "auto", "--noise", "4")
         probe = self.invoke("-v", "error", "-count_frames", "-show_streams", "-of", "json",
                             "result.mp4", binary=tools / "ffprobe")
         video, audio = json.loads(probe)["streams"]
