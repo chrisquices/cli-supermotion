@@ -41,6 +41,7 @@ Options
                  Omit both to keep the source size. Use even sizes for MP4/MKV.
   --fps RATE     1 to 240 fps, e.g. 60, 29.97 or 60000/1001. Default is the
                  source rate. Higher rates interpolate, lower rates drop frames.
+  --stabilize    Reduce camera shake. Takes no value. Off by default.
   --noise 0-100  Add noise before enhancement. Default 0.
   --grain 0-100  Add Gaussian grain. Default 0.
 
@@ -53,7 +54,7 @@ Examples
   supermotion input.mp4 output.mp4 --model auto --height 1080 --fps 60
   supermotion vertical.mp4 portrait.mp4 --model auto --width 1080 --fps 60
   supermotion input.mp4 smooth.mp4 --fps 60
-  supermotion input.mp4 restored.mov --model footage-restoration --grain 8
+  supermotion input.mp4 restored.mov --model footage-restoration --stabilize --grain 8
 
 Other commands
   supermotion --help, -h   Show this help.
@@ -81,6 +82,7 @@ struct Job {
     string input, output, ext, fps;
     int width = 0, height = 0;
     double noise = 0, grain = 0;
+    bool stabilize = false;
 };
 
 static Job parse(const Args &args) {
@@ -99,6 +101,10 @@ static Job parse(const Args &args) {
             continue;
         }
         if (!seen.insert(arg).second) throw runtime_error("Repeated option " + arg);
+        if (arg == "--stabilize") {
+            job.stabilize = true;
+            continue;
+        }
         if (arg != "--model" && arg != "--width" && arg != "--height" &&
             arg != "--fps" && arg != "--noise" && arg != "--grain")
             throw runtime_error("Unknown option. See --help.");
@@ -299,6 +305,15 @@ static void render(Runtime &rt, const Workspace &work, const Args &options, bool
         throw runtime_error("Could not verify the license. No video was saved.");
 }
 
+static string stabilize(Runtime &rt, const Workspace &work, const Args &input, double duration) {
+    auto pass = input;
+    const string common = ":filename=motion.json:download=0";
+    pass.insert(pass.end(), {"-map","0:V:0","-vf","tvai_cpe=model=cpe-2" + common,"-an","-f","null","-"});
+    render(rt, work, pass, true, duration);
+    requireRegularFile(work.dir / "motion.json");
+    return "tvai_stb=model=ref-2:full=1" + common;
+}
+
 static void convert(Runtime &rt, const Job &job) {
     const fs::path destination(job.output);
     Workspace work(destination.parent_path(), job.ext);
@@ -306,6 +321,11 @@ static void convert(Runtime &rt, const Job &job) {
     Args opts{"-protocol_whitelist","file","-i",job.input};
     const auto rate = frames(job.fps, info.fps);
     string filter = videoFilters(job, info, rate);
+    if (job.stabilize) {
+        // The motion file describes the original decoded frames, before interpolation.
+        auto correction = stabilize(rt, work, opts, info.duration);
+        filter = filter.empty() ? correction : correction + "," + filter;
+    }
     opts.insert(opts.end(), {"-map","0:V:0","-map","0:a?"});
     if (!filter.empty()) opts.insert(opts.end(), {"-vf",filter});
     if (!rate.empty()) opts.insert(opts.end(), {"-r",job.fps,"-fps_mode","cfr"});
@@ -313,7 +333,7 @@ static void convert(Runtime &rt, const Job &job) {
     auto encoders = encodeOptions(job, info);
     opts.insert(opts.end(), encoders.begin(), encoders.end());
     opts.push_back(work.video.string());
-    render(rt, work, opts, job.model || rate.rfind("tvai_fi=", 0) == 0, info.duration);
+    render(rt, work, opts, job.model || job.stabilize || rate.rfind("tvai_fi=", 0) == 0, info.duration);
     work.publish(destination);
     std::cout << job.output << '\n';
 }

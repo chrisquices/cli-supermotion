@@ -36,6 +36,11 @@ static std::vector<char *> pointers(Args &args) {
     return result;
 }
 
+static void requireRegularFile(const fs::path &path) {
+    if (!fs::is_regular_file(fs::symlink_status(path)))
+        throw runtime_error("Missing or linked file: " + path.string());
+}
+
 static fs::path enginePath(const fs::path &root) {
     // The engine interprets UTF-8 cache paths as Mac Roman. For non-ASCII folder
     // names use the same directory's macOS volume/file ID, resolved at launch.
@@ -147,6 +152,7 @@ struct Runtime {
     }
 };
 
+// Isolate each render, including the two passes that share motion.json.
 // A same-directory rename publishes the result atomically without overwriting.
 struct Workspace {
     fs::path dir, video;
@@ -168,6 +174,7 @@ struct Workspace {
 
     ~Workspace() {
         unlink(video.c_str());
+        unlink((dir / "motion.json").c_str());
         rmdir(dir.c_str());
     }
 };

@@ -6,7 +6,7 @@
 <h1 align="center">Supermotion</h1>
 
 <p align="center">
-    A standalone command-line tool that upscales and smooths videos locally on your Mac.
+    A standalone command-line tool that upscales, smooths, and stabilizes videos locally on your Mac.
     <br />
     <br />
     <br />
@@ -30,7 +30,7 @@
 
 Supermotion runs offline as a single executable. You can copy it between supported Macs and run it from a terminal or script. It includes FFmpeg and FFprobe.
 
-Use `--width` or `--height` to resize a video and `--fps` to change the frame rate. You can use these options separately or together.
+Use `--width` or `--height` to resize a video, `--fps` to change the frame rate and `--stabilize` to reduce camera shake. You can use these options separately or together.
 
 ### Supported formats
 
@@ -47,7 +47,7 @@ Use `--width` or `--height` to resize a video and `--fps` to change the frame ra
 ### Running Supermotion
 
 - A Mac with Apple silicon (`arm64`) running macOS 15 or later
-- About 3.51 GB for the executable and 3.48 GB for the local cache, plus space for temporary files and the output video
+- About 3.80 GB for the executable and 3.77 GB for the local cache, plus space for temporary files and the output video
 - A valid license covering the Mac
 
 ### Building from source
@@ -90,11 +90,11 @@ For a 9:16 portrait video, use `--width 1080` to get 1080 × 1920.
 ./supermotion vertical.mp4 portrait.mp4 --width 1080 --fps 60
 ```
 
-You can also change the frame rate or add grain without resizing it.
+You can also change the frame rate or stabilize a recording without resizing it.
 
 ```bash
 ./supermotion input.mp4 smooth.mp4 --fps 60
-./supermotion "old footage.mov" textured.mov --grain 8
+./supermotion "old footage.mov" steady.mov --stabilize --grain 8
 ```
 
 ### Parameters
@@ -104,6 +104,7 @@ You can also change the frame rate or add grain without resizing it.
 | `--width` | Automatic | A whole number from 1 to 100,000 pixels. |
 | `--height` | Automatic | A whole number from 1 to 100,000 pixels. |
 | `--fps` | Source frame rate | A rate from 1 to 240, such as `60`, `29.97` or `60000/1001`. |
+| `--stabilize` | Off | Takes no value. Analyzes camera shake and corrects it before frame interpolation. |
 | `--noise` | `0` | A number from 0 to 100. Adds noise before enhancement. |
 | `--grain` | `0` | A number from 0 to 100. Adds Gaussian grain. |
 | `--help`, `-h` | | Show usage and exit. |

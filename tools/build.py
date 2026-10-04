@@ -15,7 +15,7 @@ OUTPUT = ROOT / "dist/supermotion"
 MAX_BYTES = 4_000_000_000
 MODELS = SRC / "models"
 MODEL_FILES = {"prob-4": 16, "pnat-1": 4, "iris-2": 16, "amq-13": 24, "ganim-1": 4,
-               "apo-8": 4, "apf-2": 4, "prap-3": 1}
+               "apo-8": 4, "apf-2": 4, "cpe-2": 1, "ref-2": 1, "prap-3": 1}
 
 
 def model_inputs(folder, model):
@@ -38,6 +38,8 @@ def model_inputs(folder, model):
         if "blocks" in net:
             last = (384, 576) if (model, scale) == ("iris-2", "1") else (672, 384)
             tiles = [(288, 288), (480, 384), (384, 480), last]
+            if model in ("ref-2", "cpe-2"):
+                tiles = [last]
             blocks = net["blocks"]
             if not set(tiles).issubset(zip(blocks[::2], blocks[1::2])):
                 raise SystemExit(f"Unsupported tile for {model}, {scale}x")

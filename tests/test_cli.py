@@ -55,7 +55,7 @@ class PortableBinary(unittest.TestCase):
         self.assertIn("--help", self.invoke("models", fail=True))
         for term in ("--version", "1 to 240", "60000/1001", "Gaussian", "0-100"):
             self.assertIn(term, usage)
-        for flag in ("model", "width", "height", "fps", "noise", "grain"):
+        for flag in ("model", "width", "height", "fps", "stabilize", "noise", "grain"):
             self.assertIn("--" + flag, usage)
         self.assertNotIn("--download", usage)
         self.assertEqual("supermotion 2.0", self.invoke("--version").strip())
@@ -79,7 +79,7 @@ class PortableBinary(unittest.TestCase):
         for flags in (["--download"], ["--scale", "2"], ["--model"],
                       ["--width", "0"], ["--height", "1.5"], ["--fps", "24/0"], ["--fps", "60,scale=1"],
                       ["--noise", "-1"], ["--grain", "101"], ["--grain", "uniform"],
-                      ["--width"]):
+                      ["--stabilize", "--stabilize"], ["--width"]):
             with self.subTest(flags=flags):
                 self.invoke(source, "out.mp4", *flags, fail=True)
         self.invoke("ffmpeg", "-version", fail=True)
@@ -101,8 +101,8 @@ class PortableBinary(unittest.TestCase):
         self.assertEqual(bundle.stat().st_mode & 0o777, 0o700)
         models = bundle / "models"
         self.assertEqual((models / "license.lic").stat().st_mode & 0o777, 0o600)
-        self.assertEqual(len(list(models.glob("*.tz3"))), 73)
-        self.assertEqual(len(list(models.glob("*.json"))), 8)
+        self.assertEqual(len(list(models.glob("*.tz3"))), 75)
+        self.assertEqual(len(list(models.glob("*.json"))), 10)
         self.assertFalse((models / "auth.json").exists())
         self.assertFalse(list(bundle.rglob(".unpack-*")))
 
