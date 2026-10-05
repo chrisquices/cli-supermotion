@@ -53,7 +53,7 @@ class PortableBinary(unittest.TestCase):
             self.assertIn("\n  " + label + " ", usage)
         self.assertNotIn("models", usage.lower())
         self.assertIn("--help", self.invoke("models", fail=True))
-        for term in ("--version", "1 to 240", "60000/1001", "Gaussian", "0-100"):
+        for term in ("self-test", "--version", "1 to 240", "60000/1001", "Gaussian", "0-100"):
             self.assertIn(term, usage)
         for flag in ("model", "width", "height", "fps", "stabilize", "noise", "grain"):
             self.assertIn("--" + flag, usage)
@@ -124,8 +124,11 @@ class PortableBinary(unittest.TestCase):
         self.assertEqual(outside.read_bytes(), original)
 
     def test_real_render(self):
-        (self.home / "frame.ppm").write_bytes(b"P6\n64 64\n255\n" + bytes(64 * 64 * 3))
-        self.invoke("frame.ppm", "frame.mov")
+        report = self.invoke("self-test")
+        for label in (*MODES.values(), "Frame interpolation (24 to 48 fps)",
+                      "Frame interpolation (24 to 60 fps)", "Stabilization"):
+            self.assertIn(label + " ... rendered", report)
+        self.assertIn("License verified.", report)
         bundle, = self.cache.iterdir()
         tools = bundle / "runtime/bin"
         self.invoke("-v", "error", "-f", "lavfi", "-i", "testsrc2=size=480x384:rate=24:duration=1",

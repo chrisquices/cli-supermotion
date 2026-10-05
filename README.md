@@ -123,6 +123,7 @@ When you increase the frame rate, Supermotion generates intermediate frames to k
 | Command | Behavior |
 | --- | --- |
 | `./supermotion --help` | Show all available options and examples. |
+| `./supermotion self-test` | Check the license on this Mac and render sample frames to test enhancement, frame interpolation and stabilization. |
 
 ### Output
 
@@ -155,5 +156,7 @@ The [release workflow](.github/workflows/release.yml) runs manually on `main` in
 ### Tests
 
 After building, run `python3 tests/test_cli.py -v` to check the portable executable, cache recovery, option validation, output protection and a real offline render.
+
+Run `./dist/supermotion self-test` to check rendering and license validation on the current Mac.
 
 Run `python3 tests/test_release.py -v` with `jq` installed to test the two-part release process and rollback locally without GitHub credentials.

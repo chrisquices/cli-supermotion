@@ -156,7 +156,7 @@ struct Runtime {
 // A same-directory rename publishes the result atomically without overwriting.
 struct Workspace {
     fs::path dir, video;
-    explicit Workspace(const fs::path &parent, const string &ext) {
+    explicit Workspace(const fs::path &parent, const string &ext = ".mov") {
         auto pattern = (parent / ".supermotion-XXXXXX").string();
         if (!mkdtemp(pattern.data())) throw runtime_error("Cannot prepare workspace: " + string(strerror(errno)));
         dir = pattern;

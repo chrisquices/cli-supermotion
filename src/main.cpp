@@ -57,6 +57,7 @@ Examples
   supermotion input.mp4 restored.mov --model footage-restoration --stabilize --grain 8
 
 Other commands
+  supermotion self-test    Render test frames and verify the license.
   supermotion --help, -h   Show this help.
   supermotion --version    Show the version.
 )";
@@ -277,13 +278,13 @@ static Args encodeOptions(const Job &job, const Media &info) {
     return opts;
 }
 
-static void render(Runtime &rt, const Workspace &work, const Args &options, bool needsLicense, double duration) {
+static void render(Runtime &rt, const Workspace &work, const Args &options, bool needsLicense, double duration = 0) {
     const bool progress = isatty(STDERR_FILENO) && duration > 0;
     Args args{"-hide_banner","-nostdin","-nostats","-v","error","-n","-xerror","-abort_on","empty_output"};
     if (progress) args.insert(args.end(), {"-progress","pipe:1"});
     args.insert(args.end(), options.begin(), options.end());
     bool checkout = false, rejected = false;
-    const char *failure = "Check the output settings and free disk space.";
+    const char *failure = "Check the output settings and free disk space, or run 'supermotion self-test'.";
     int result = rt.run("ffmpeg", args, [&](const string &line) {
         if (line.find("License checkout successful") != string::npos) checkout = true;
         if (line.find("License checkout failed") != string::npos) rejected = true;
@@ -305,7 +306,7 @@ static void render(Runtime &rt, const Workspace &work, const Args &options, bool
         throw runtime_error("Could not verify the license. No video was saved.");
 }
 
-static string stabilize(Runtime &rt, const Workspace &work, const Args &input, double duration) {
+static string stabilize(Runtime &rt, const Workspace &work, const Args &input, double duration = 0) {
     auto pass = input;
     const string common = ":filename=motion.json:download=0";
     pass.insert(pass.end(), {"-map","0:V:0","-vf","tvai_cpe=model=cpe-2" + common,"-an","-f","null","-"});
@@ -338,6 +339,27 @@ static void convert(Runtime &rt, const Job &job) {
     std::cout << job.output << '\n';
 }
 
+static void selfTest(Runtime &rt) {
+    Workspace work(rt.root / ".state/tmp");
+    const Args sample{"-f","lavfi","-i","testsrc2=size=672x384:rate=24:duration=1"};
+    auto check = [&](const string &label, const string &filter) {
+        std::cout << label << " ... " << std::flush;
+        auto args = sample;
+        args.insert(args.end(), {"-vf",filter,"-frames:v","1","-f","null","-"});
+        render(rt, work, args, true);
+        std::cout << "rendered\n";
+    };
+    for (const auto &m : models) {
+        Job job;
+        job.model = &m;
+        check(m.label, enhancement(job, 1344, 768));
+    }
+    check("Frame interpolation (24 to 48 fps)", frames("48", 24));
+    check("Frame interpolation (24 to 60 fps)", frames("60", 24));
+    check("Stabilization", stabilize(rt, work, sample));
+    std::cout << "License verified.\n";
+}
+
 int main(int argc, char **argv) {
     try {
         const string command = argc > 1 ? argv[1] : "--help";
@@ -351,9 +373,14 @@ int main(int argc, char **argv) {
         }
         std::signal(SIGINT, forwardSignal);
         std::signal(SIGTERM, forwardSignal);
-        auto job = parse(Args(argv+1, argv+argc));
-        Runtime rt;
-        convert(rt, job);
+        if (argc == 2 && command == "self-test") {
+            Runtime rt;
+            selfTest(rt);
+        } else {
+            auto job = parse(Args(argv+1, argv+argc));
+            Runtime rt;
+            convert(rt, job);
+        }
         return 0;
     } catch (const std::exception &err) {
         std::cerr << "supermotion: " << err.what() << '\n';
