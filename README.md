@@ -1,9 +1,9 @@
 <br />
 <div align="center">
-    <img src="./src/images/logo.svg" alt="Supermotion" height="100">
+    <img src="./src/images/logo.svg" alt="SuperMotion" height="100">
 </div>
 
-<h1 align="center">Supermotion</h1>
+<h1 align="center">SuperMotion</h1>
 
 <p align="center">
     A standalone command-line tool that upscales, smooths, and stabilizes videos locally on your Mac.
@@ -28,7 +28,7 @@
 
 ## Overview
 
-Supermotion runs offline as a single executable. You can copy it between supported Macs and run it from a terminal or script. It includes FFmpeg and FFprobe.
+SuperMotion runs offline as a single executable. You can copy it between supported Macs and run it from a terminal or script. It includes FFmpeg and FFprobe.
 
 Use `--width` or `--height` to resize a video, `--fps` to change the frame rate and `--stabilize` to reduce camera shake. You can use these options separately or together.
 
@@ -44,7 +44,7 @@ Use `--width` or `--height` to resize a video, `--fps` to change the frame rate 
 
 ## Requirements
 
-### Running Supermotion
+### Running SuperMotion
 
 - A Mac with Apple silicon (`arm64`) running macOS 15 or later
 - About 3.80 GB for the executable and 3.77 GB for the local cache, plus space for temporary files and the output video
@@ -112,11 +112,11 @@ You can also change the frame rate or stabilize a recording without resizing it.
 
 Set one dimension to keep the original aspect ratio. Set both to force an exact size, which can stretch the picture. Omit both to keep the source size.
 
-MP4 and MKV require even dimensions. If the source has an odd width or height and you omit both dimensions, Supermotion pads that dimension by one pixel. MOV accepts odd dimensions.
+MP4 and MKV require even dimensions. If the source has an odd width or height and you omit both dimensions, SuperMotion pads that dimension by one pixel. MOV accepts odd dimensions.
 
 ### Frame interpolation
 
-When you increase the frame rate, Supermotion generates intermediate frames to keep the playback speed the same. For example, `--fps 60` converts both 24 fps and 30 fps recordings to 60 fps. A lower rate drops frames. An unchanged rate skips interpolation.
+When you increase the frame rate, SuperMotion generates intermediate frames to keep the playback speed the same. For example, `--fps 60` converts both 24 fps and 30 fps recordings to 60 fps. A lower rate drops frames. An unchanged rate skips interpolation.
 
 ### Commands
 
@@ -127,15 +127,15 @@ When you increase the frame rate, Supermotion generates intermediate frames to k
 
 ### Output
 
-Supermotion processes the first video stream and keeps all audio tracks. It copies compatible audio and converts unsupported tracks to AAC for MP4 or MOV. It omits subtitles and attachments.
+SuperMotion processes the first video stream and keeps all audio tracks. It copies compatible audio and converts unsupported tracks to AAC for MP4 or MOV. It omits subtitles and attachments.
 
-A successful render prints the absolute output path to `stdout`. Progress and errors go to `stderr`. Supermotion refuses to overwrite an existing file. If a required license check fails, Supermotion stops without saving the video.
+A successful render prints the absolute output path to `stdout`. Progress and errors go to `stderr`. SuperMotion refuses to overwrite an existing file. If a required license check fails, SuperMotion stops without saving the video.
 
 ---
 
 ## Updating
 
-Replace `supermotion` with a new build or [download both parts](#download) of the same private release. You can delete old cache folders while Supermotion is idle.
+Replace `supermotion` with a new build or [download both parts](#download) of the same private release. You can delete old cache folders while SuperMotion is idle.
 
 ---
 

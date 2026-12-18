@@ -26,7 +26,7 @@ static constexpr Model models[] = {
 static constexpr char version[] = "supermotion 2.0";
 
 static void showHelp() {
-    std::cout << R"(Supermotion   •   macOS 15+ on Apple silicon
+    std::cout << R"(SuperMotion   •   macOS 15+ on Apple silicon
 
   supermotion INPUT OUTPUT [options]
 

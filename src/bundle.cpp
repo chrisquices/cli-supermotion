@@ -63,7 +63,7 @@ void privateDirectory(const fs::path &path) {
     struct stat st{};
     if (lstat(path.c_str(), &st)) ioError(path);
     if (!S_ISDIR(st.st_mode) || st.st_uid != geteuid() || (st.st_mode & 0077))
-        throw runtime_error("The Supermotion cache must be a private directory owned by this user.");
+        throw runtime_error("The SuperMotion cache must be a private directory owned by this user.");
 }
 
 bool valid(const void *bytes, const Asset &asset) {
@@ -86,7 +86,7 @@ bool cached(const fs::path &path, const Asset &asset) {
     struct stat st{};
     if (fstat(file.fd, &st)) ioError(path);
     if (!S_ISREG(st.st_mode) || st.st_uid != geteuid() || st.st_nlink != 1)
-        throw runtime_error("Unsafe file in the Supermotion cache. Check its ownership and links.");
+        throw runtime_error("Unsafe file in the SuperMotion cache. Check its ownership and links.");
     if (size_t(st.st_size) != asset.size || (st.st_mode & 07777) != asset.mode) return false;
     void *bytes = mmap(nullptr, asset.size, PROT_READ, MAP_PRIVATE, file.fd, 0);
     if (bytes == MAP_FAILED) ioError(path);
@@ -96,7 +96,7 @@ bool cached(const fs::path &path, const Asset &asset) {
 }
 
 void publish(const fs::path &path, const Asset &asset, const uint8_t *bytes) {
-    if (!valid(bytes, asset)) throw runtime_error("Damaged embedded file. Replace the Supermotion executable.");
+    if (!valid(bytes, asset)) throw runtime_error("Damaged embedded file. Replace the SuperMotion executable.");
     auto temp = (path.parent_path() / ".unpack-XXXXXX").string();
     File out(mkstemp(temp.data()));
     if (out.fd < 0) ioError(path);

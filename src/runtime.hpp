@@ -64,7 +64,7 @@ struct Runtime {
     Runtime() try {
         for (const auto &d : {models, bin, root / "runtime/Frameworks"}) {
             for (const auto &item : fs::directory_iterator(d)) {
-                if (item.is_symlink()) throw runtime_error("Unexpected link in the Supermotion cache.");
+                if (item.is_symlink()) throw runtime_error("Unexpected link in the SuperMotion cache.");
             }
         }
         // Do not inherit the shell's engine, license, loader or library paths.
@@ -76,7 +76,7 @@ struct Runtime {
                        "TVAI_MODEL_DIR=" + modelDir, "TVAI_MODEL_DATA_DIR=" + modelDir};
     } catch (const std::system_error &error) {
         // The original message can include a private resource filename.
-        throw runtime_error("Cannot access the Supermotion cache: " + error.code().message());
+        throw runtime_error("Cannot access the SuperMotion cache: " + error.code().message());
     }
 
     int launch(pid_t *pid, Args &args, const posix_spawn_file_actions_t *actions) {

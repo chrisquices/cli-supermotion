@@ -1,4 +1,4 @@
-name: Release Supermotion privately
+name: Release SuperMotion privately
 
 # The executable contains the owner's license. Never upload it on push.
 on:

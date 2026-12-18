@@ -23,7 +23,7 @@ fi
 
 id=$(gh api "$repo/releases" --jq '.[] | select(.tag_name == "latest") | .id')
 if [[ -z "$id" ]]; then
-    id=$(gh api --method POST "$repo/releases" -f tag_name=latest -f name=Supermotion \
+    id=$(gh api --method POST "$repo/releases" -f tag_name=latest -f name=SuperMotion \
         -f target_commitish="$GITHUB_SHA" -F draft=true --jq '.id')
 fi
 
