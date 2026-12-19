@@ -28,11 +28,13 @@ static constexpr char version[] = "supermotion 2.0";
 static void showHelp() {
     std::cout << R"(SuperMotion   •   macOS 15+ on Apple silicon
 
+Usage
   supermotion INPUT OUTPUT [options]
 
 Use local files. The output must be a new .mp4, .mov or .mkv file.
 
 Options
+  -h, --help     Show this help and exit.
   --model NAME   Choose a mode below. Omit to skip enhancement.
                  Use a name like "Face Recovery" or face-recovery.
   --width PX     Output width in pixels, from 1 to 100000.
@@ -58,7 +60,6 @@ Examples
 
 Other commands
   supermotion self-test    Render test frames and verify the license.
-  supermotion --help, -h   Show this help.
   supermotion --version    Show the version.
 )";
 }
@@ -86,6 +87,10 @@ struct Job {
     bool stabilize = false;
 };
 
+struct UnknownOption : runtime_error {
+    using runtime_error::runtime_error;
+};
+
 static Job parse(const Args &args) {
     Job job;
     Args files;
@@ -108,7 +113,7 @@ static Job parse(const Args &args) {
         }
         if (arg != "--model" && arg != "--width" && arg != "--height" &&
             arg != "--fps" && arg != "--noise" && arg != "--grain")
-            throw runtime_error("Unknown option. See --help.");
+            throw UnknownOption("Unknown option '" + arg + "'. Run --help for usage.");
         if (++i == args.size()) throw runtime_error("Missing value for " + arg);
         const auto &value = args[i];
         if (arg == "--model") {
@@ -382,6 +387,9 @@ int main(int argc, char **argv) {
             convert(rt, job);
         }
         return 0;
+    } catch (const UnknownOption &err) {
+        std::cerr << "Error: " << err.what() << '\n';
+        return 2;
     } catch (const std::exception &err) {
         std::cerr << "supermotion: " << err.what() << '\n';
         return interrupted ? 128 + interrupted : 1;

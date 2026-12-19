@@ -1,6 +1,6 @@
 <br />
 <div align="center">
-    <img src="./src/images/logo.svg" alt="SuperMotion" height="100">
+    <img src="./src/img/logo.svg" alt="SuperMotion" height="100">
 </div>
 
 <h1 align="center">SuperMotion</h1>
