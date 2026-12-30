@@ -1,0 +1,2 @@
+*.tz3 filter=lfs diff=lfs merge=lfs -text
+*.tz filter=lfs diff=lfs merge=lfs -text
